@@ -1,0 +1,101 @@
+<style>
+  .fab-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background-color: #2563eb;
+    color: white;
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+  }
+  .fab-btn:hover {
+    background-color: #1e40af;
+    transform: scale(1.05);
+  }
+</style>
+
+<div class="max-w-6xl mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-xl font-semibold">Daftar Semua Tiket</h2>
+
+    <!-- 🔹 Form filter (pakai JS fetch) -->
+    <form onsubmit="return filterAdmin(event)" class="flex flex-wrap gap-2 items-center bg-white p-3 rounded shadow">
+      <input type="date" name="tanggal" value="{{ request.args.get('tanggal', '') }}" class="border rounded px-2 py-1 text-sm">
+
+      <select name="status" class="border rounded px-2 py-1 text-sm">
+        <option value="">Semua Status</option>
+        <option value="Menunggu" {% if request.args.get('status') == 'Menunggu' %}selected{% endif %}>Menunggu</option>
+        <option value="Diproses" {% if request.args.get('status') == 'Diproses' %}selected{% endif %}>Diproses</option>
+        <option value="Selesai" {% if request.args.get('status') == 'Selesai' %}selected{% endif %}>Selesai</option>
+      </select>
+
+      <!-- 🔹 Dropdown nama pegawai -->
+      <select name="nama" class="border rounded px-2 py-1 text-sm">
+        <option value="all" {% if request.args.get('nama') in [None, 'all'] %}selected{% endif %}>Semua Pegawai</option>
+        {% for u in all_users %}
+          <option value="{{ u.nama }}" {% if request.args.get('nama') == u.nama %}selected{% endif %}>{{ u.nama }}</option>
+        {% endfor %}
+      </select>
+
+
+      <button type="submit" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700">Filter</button>
+      <a href="#" onclick="loadPage('dashboard_admin')" class="bg-gray-300 text-gray-800 px-3 py-1 rounded text-sm hover:bg-gray-400">Reset</a>
+    </form>
+  </div>
+
+  <table class="w-full bg-white shadow-md rounded-lg">
+    <thead class="bg-gray-200 text-left">
+      <tr>
+        <th class="p-3">Pegawai</th>
+        <th class="p-3">Judul</th>
+        <th class="p-3">Kategori</th>
+        <th class="p-3">Status</th>
+        <th class="p-3">Tanggal</th>
+        <th class="p-3">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tiket %}
+      <tr class="border-t hover:bg-gray-50">
+        <td class="p-3">{{ t.nama }}</td>
+        <td class="p-3">{{ t.judul }}</td>
+        <td class="p-3">{{ t.kategori }}</td>
+
+        <td class="p-3">
+          <form action="{{ url_for('ubah_status', id=t.id) }}" method="POST" class="flex gap-2">
+            <select name="status" class="border rounded px-2 py-1 text-sm">
+              <option value="Menunggu" {% if t.status == 'Menunggu' %}selected{% endif %}>Menunggu</option>
+              <option value="Diproses" {% if t.status == 'Diproses' %}selected{% endif %}>Diproses</option>
+              <option value="Selesai" {% if t.status == 'Selesai' %}selected{% endif %}>Selesai</option>
+            </select>
+            <button type="submit" class="bg-blue-600 text-white text-sm px-3 py-1 rounded hover:bg-blue-700">Simpan</button>
+          </form>
+        </td>
+
+        <td class="p-3">{{ t.tanggal_buat }}</td>
+        <td class="p-3 flex gap-2">
+          <a href="{{ url_for('tiket_detail', id=t.id) }}" class="bg-indigo-600 text-white text-sm px-3 py-1 rounded hover:bg-indigo-700">Detail</a>
+          <form action="{{ url_for('hapus_tiket', id=t.id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus tiket ini?')">
+            <button type="submit" class="bg-red-600 text-white text-sm px-3 py-1 rounded hover:bg-red-700">Hapus</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center p-4 text-gray-500">Belum ada tiket.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<a href="{{ url_for('buat_tiket') }}" class="fab-btn">+</a>
+
+
